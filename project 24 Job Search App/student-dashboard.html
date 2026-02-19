@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - Job Portal</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body { background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%); }
+        .dashboard-header { 
+            background: linear-gradient(135deg, #0e7490 0%, #155e75 100%);
+            color: white; 
+            padding: 20px 40px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+        .dashboard-header h2 { font-size: 1.8em; margin: 0; }
+        .user-info { font-size: 15px; display: flex; align-items: center; gap: 15px; }
+        .stats { 
+            display: flex; 
+            gap: 25px; 
+            margin: 30px 0; 
+            flex-wrap: wrap;
+        }
+        .stat-card { 
+            background: white; 
+            padding: 30px; 
+            border-radius: 15px; 
+            text-align: center; 
+            flex: 1; 
+            min-width: 200px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            transition: transform 0.3s ease;
+        }
+        .stat-card:hover { transform: translateY(-5px); }
+        .stat-number { 
+            font-size: 2.5em; 
+            font-weight: bold; 
+            background: linear-gradient(135deg, #06b6d4, #0891b2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .stat-card div:last-child { color: #64748b; font-weight: 600; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="dashboard-header">
+        <h2>Student Dashboard</h2>
+        <div class="user-info">
+            <span>Welcome, Student!</span>
+            <button onclick="logout()" style="margin-left: 15px; padding: 10px 20px; background: #f43f5e; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 0.3s ease;">Logout</button>
+        </div>
+    </div>
+
+    <main>
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number" id="appliedCount">0</div>
+                <div>Applications</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="savedCount">0</div>
+                <div>Saved Jobs</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="interviewCount">0</div>
+                <div>Interviews</div>
+            </div>
+        </div>
+
+        <h1>Available Jobs</h1>
+        <div id="jobsList">
+            <div class="job-card">
+                <div class="job-info">
+                    <h3>Frontend Developer | Google</h3>
+                    <p>Location: Remote | Salary: 8-12 LPA | Posted by: Google HR</p>
+                </div>
+                <div>
+                    <button onclick="applyJob('Frontend Developer at Google')">Apply</button>
+                    <button onclick="saveJob('Frontend Developer at Google')">Save</button>
+                </div>
+            </div>
+            <div class="job-card">
+                <div class="job-info">
+                    <h3>Backend Developer | Amazon</h3>
+                    <p>Location: Bengaluru | Salary: 10-15 LPA | Posted by: Amazon Recruiter</p>
+                </div>
+                <div>
+                    <button onclick="applyJob('Backend Developer at Amazon')">Apply</button>
+                    <button onclick="saveJob('Backend Developer at Amazon')">Save</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <section id="search">
+        <h2>Search Jobs</h2>
+        <div class="search-container">
+            <input type="text" id="searchInput" placeholder="Search by job title, company...">
+            <button onclick="searchJobs()">Search</button>
+        </div>
+        <div class="filters">
+            <select id="jobType">
+                <option value="">Job Type</option>
+                <option value="fulltime">Full-time</option>
+                <option value="remote">Remote</option>
+            </select>
+            <select id="location">
+                <option value="">Location</option>
+                <option value="bengaluru">Bengaluru</option>
+                <option value="remote">Remote</option>
+            </select>
+        </div>
+    </section>
+
+    <section id="profile">
+        <h2>Your Profile</h2>
+        <form onsubmit="saveProfile(event)">
+            <label>Name:</label>
+            <input type="text" placeholder="Enter your name" required>
+            <label>Skills:</label>
+            <input type="text" placeholder="Java, React, Python" required>
+            <label>Resume:</label>
+            <input type="file" accept=".pdf,.doc,.docx">
+            <button type="submit">Save Profile</button>
+        </form>
+    </section>
+
+    <section id="applications">
+        <h2>Your Applications</h2>
+        <ul id="applicationsList">
+            <li class="empty-state">No applications yet. Start applying!</li>
+        </ul>
+    </section>
+
+    <section id="saved">
+        <h2>Saved Jobs</h2>
+        <ul id="savedList">
+            <li class="empty-state">No saved jobs yet.</li>
+        </ul>
+    </section>
+
+    <section id="notifications">
+        <h2>Notifications</h2>
+        <div id="notificationsList">
+            <div class="notification">
+                <p>Welcome to your Student Dashboard!</p>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // Load jobs from recruiter posts
+        function loadJobs() {
+            const jobs = JSON.parse(localStorage.getItem('postedJobs') || '[]');
+            const jobsList = document.getElementById('jobsList');
+            jobsList.innerHTML = '';
+            
+            if (jobs.length === 0) {
+                jobsList.innerHTML = '<p style="color: white; text-align: center; padding: 20px;">No jobs available yet. Check back later!</p>';
+                return;
+            }
+            
+            jobs.forEach(job => {
+                const jobCard = document.createElement('div');
+                jobCard.className = 'job-card';
+                jobCard.innerHTML = `
+                    <div class="job-info">
+                        <h3>${job.title} | ${job.company}</h3>
+                        <p>Location: ${job.location} | Salary: ${job.salary} | Posted: ${job.postedDate}</p>
+                    </div>
+                    <div>
+                        <button onclick="applyJob('${job.title}', '${job.company}', ${job.id})">Apply</button>
+                        <button onclick="saveJob('${job.title} at ${job.company}')">Save</button>
+                    </div>
+                `;
+                jobsList.appendChild(jobCard);
+            });
+        }
+
+        function applyJob(jobTitle, company, jobId) {
+            const jobName = `${jobTitle} at ${company}`;
+            
+            // Check if already applied
+            const applicants = JSON.parse(localStorage.getItem('applicants') || '[]');
+            const alreadyApplied = applicants.some(app => app.jobName === jobName && app.studentName === 'Student User');
+            
+            if (alreadyApplied) {
+                alert("Already applied!");
+                return;
+            }
+            
+            // Add to recruiter's applicants
+            applicants.push({
+                jobId: jobId,
+                jobName: jobName,
+                jobTitle: jobTitle,
+                company: company,
+                studentName: 'Student User',
+                status: 'Pending',
+                appliedDate: new Date().toLocaleDateString()
+            });
+            localStorage.setItem('applicants', JSON.stringify(applicants));
+            
+            // Reload applications
+            loadApplications();
+            showNotification(`Applied to ${jobName}`);
+            updateStats();
+            alert(`Successfully applied to ${jobName}!`);
+        }
+
+        function loadApplications() {
+            const applicants = JSON.parse(localStorage.getItem('applicants') || '[]');
+            const myApplications = applicants.filter(app => app.studentName === 'Student User');
+            const applicationsList = document.getElementById("applicationsList");
+            applicationsList.innerHTML = '';
+            
+            if (myApplications.length === 0) {
+                applicationsList.innerHTML = '<li class="empty-state">No applications yet. Start applying!</li>';
+            } else {
+                myApplications.forEach(app => {
+                    const li = document.createElement("li");
+                    li.innerHTML = `<strong>${app.jobName}</strong> - Status: <span style="color: ${getStatusColor(app.status)}; font-weight: 600;">${app.status}</span>`;
+                    applicationsList.appendChild(li);
+                });
+            }
+        }
+
+        function getStatusColor(status) {
+            const colors = {
+                'Pending': '#f39c12',
+                'Shortlisted': '#10b981',
+                'Rejected': '#f43f5e',
+                'Interview Scheduled': '#06b6d4'
+            };
+            return colors[status] || '#666';
+        }
+
+        function saveJob(jobName) {
+            const savedList = document.getElementById("savedList");
+            const emptyState = savedList.querySelector('.empty-state');
+            if (emptyState) emptyState.remove();
+            
+            const existingSaved = Array.from(savedList.children);
+            const alreadySaved = existingSaved.some(li => li.textContent.includes(jobName));
+            
+            if (alreadySaved) {
+                alert("Already saved!");
+                return;
+            }
+            
+            const li = document.createElement("li");
+            li.innerHTML = `<strong>${jobName}</strong> <button onclick="removeSavedJob(this)" style="float: right; padding: 5px 10px; background: #e74c3c; color: white; border: none; border-radius: 4px; cursor: pointer;">Remove</button>`;
+            savedList.appendChild(li);
+            
+            showNotification(`${jobName} saved!`);
+            updateStats();
+        }
+
+        function removeSavedJob(button) {
+            button.parentElement.remove();
+            const savedList = document.getElementById("savedList");
+            if (savedList.children.length === 0) {
+                const emptyLi = document.createElement("li");
+                emptyLi.className = "empty-state";
+                emptyLi.textContent = "No saved jobs yet.";
+                savedList.appendChild(emptyLi);
+            }
+            updateStats();
+        }
+
+        function saveProfile(event) {
+            event.preventDefault();
+            showNotification("Profile updated successfully!");
+            alert("Profile Saved!");
+        }
+
+        function showNotification(message) {
+            const notificationsList = document.getElementById("notificationsList");
+            const div = document.createElement("div");
+            div.className = "notification";
+            div.innerHTML = `<p>${message}</p>`;
+            notificationsList.insertBefore(div, notificationsList.firstChild);
+            
+            setTimeout(() => {
+                div.style.transition = "opacity 0.5s ease";
+                div.style.opacity = "0";
+                setTimeout(() => div.remove(), 500);
+            }, 5000);
+        }
+
+        function searchJobs() {
+            const searchInput = document.getElementById("searchInput").value;
+            if (!searchInput) {
+                alert("Please enter search criteria!");
+                return;
+            }
+            showNotification(`Searching for "${searchInput}"`);
+        }
+
+        function updateStats() {
+            const applicants = JSON.parse(localStorage.getItem('applicants') || '[]');
+            const myApplications = applicants.filter(app => app.studentName === 'Student User');
+            const interviews = myApplications.filter(app => app.status === 'Interview Scheduled').length;
+            const savedCount = document.getElementById("savedList").children.length;
+            
+            document.getElementById("appliedCount").textContent = myApplications.length;
+            document.getElementById("savedCount").textContent = savedCount > 0 && !document.querySelector("#savedList .empty-state") ? savedCount : 0;
+            document.getElementById("interviewCount").textContent = interviews;
+        }
+
+        function logout() {
+            if (confirm("Are you sure you want to logout?")) {
+                localStorage.removeItem('userType');
+                window.location.href = 'login.html';
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            if (localStorage.getItem('userType') !== 'student') {
+                window.location.href = 'login.html';
+            }
+            loadJobs();
+            loadApplications();
+            updateStats();
+            
+            // Auto-refresh jobs and applications every 5 seconds
+            setInterval(() => {
+                loadJobs();
+                loadApplications();
+                updateStats();
+            }, 5000);
+        });
+    </script>
+</body>
+</html>

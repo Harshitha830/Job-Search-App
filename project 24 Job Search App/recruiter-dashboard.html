@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recruiter Dashboard - Job Portal</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body { background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%); }
+        .dashboard-header { 
+            background: linear-gradient(135deg, #0e7490 0%, #155e75 100%);
+            color: white; 
+            padding: 20px 40px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+        .dashboard-header h2 { font-size: 1.8em; margin: 0; }
+        .user-info { font-size: 15px; display: flex; align-items: center; gap: 15px; }
+        .stats { 
+            display: flex; 
+            gap: 25px; 
+            margin: 30px 0; 
+            flex-wrap: wrap;
+        }
+        .stat-card { 
+            background: white; 
+            padding: 30px; 
+            border-radius: 15px; 
+            text-align: center; 
+            flex: 1; 
+            min-width: 200px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            transition: transform 0.3s ease;
+        }
+        .stat-card:hover { transform: translateY(-5px); }
+        .stat-number { 
+            font-size: 2.5em; 
+            font-weight: bold; 
+            background: linear-gradient(135deg, #06b6d4, #0891b2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .stat-card div:last-child { color: #64748b; font-weight: 600; margin-top: 10px; }
+        .applicant-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform 0.3s ease;
+        }
+        .applicant-card:hover { transform: translateY(-3px); }
+        .applicant-info h4 { color: #0e7490; margin-bottom: 8px; font-size: 1.2em; }
+        .applicant-info p { color: #64748b; font-size: 0.95em; margin: 5px 0; }
+        .status-buttons button {
+            padding: 10px 18px;
+            margin: 0 5px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .status-buttons button:hover { transform: scale(1.05); }
+        .shortlist { background: #10b981; color: white; }
+        .reject { background: #f43f5e; color: white; }
+        .interview { background: #06b6d4; color: white; }
+    </style>
+</head>
+<body>
+    <div class="dashboard-header">
+        <h2>Recruiter Dashboard</h2>
+        <div class="user-info">
+            <span>Welcome, Recruiter!</span>
+            <button onclick="logout()" style="margin-left: 15px; padding: 10px 20px; background: #f43f5e; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 0.3s ease;">Logout</button>
+        </div>
+    </div>
+
+    <main>
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number" id="jobsPosted">0</div>
+                <div>Jobs Posted</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalApplicants">0</div>
+                <div>Total Applicants</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="shortlistedCount">0</div>
+                <div>Shortlisted</div>
+            </div>
+        </div>
+    </main>
+
+    <section id="post-job">
+        <h2>Post a New Job</h2>
+        <form onsubmit="postJob(event)">
+            <label>Job Title:</label>
+            <input type="text" id="jobTitle" placeholder="e.g., Frontend Developer" required>
+            
+            <label>Company:</label>
+            <input type="text" id="company" placeholder="e.g., Google" required>
+            
+            <label>Location:</label>
+            <input type="text" id="location" placeholder="e.g., Remote, Bengaluru" required>
+            
+            <label>Salary:</label>
+            <input type="text" id="salary" placeholder="e.g., 8-12 LPA" required>
+            
+            <label>Job Description:</label>
+            <textarea id="description" placeholder="Job requirements and description..." rows="4" style="width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 6px; resize: vertical;"></textarea>
+            
+            <button type="submit">Post Job</button>
+        </form>
+    </section>
+
+    <section id="posted-jobs">
+        <h2>Your Posted Jobs</h2>
+        <div id="postedJobsList">
+            <p class="empty-state">No jobs posted yet. Post your first job above!</p>
+        </div>
+    </section>
+
+    <section id="applicants">
+        <h2>Job Applicants</h2>
+        <div id="applicantsList">
+            <p class="empty-state">No applicants yet. Wait for students to apply to your jobs!</p>
+        </div>
+    </section>
+
+    <section id="notifications">
+        <h2>Notifications</h2>
+        <div id="notificationsList">
+            <div class="notification">
+                <p>Welcome to your Recruiter Dashboard!</p>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        function postJob(event) {
+            event.preventDefault();
+            
+            const jobData = {
+                title: document.getElementById('jobTitle').value,
+                company: document.getElementById('company').value,
+                location: document.getElementById('location').value,
+                salary: document.getElementById('salary').value,
+                description: document.getElementById('description').value,
+                postedDate: new Date().toLocaleDateString(),
+                id: Date.now()
+            };
+            
+            // Save to localStorage
+            const jobs = JSON.parse(localStorage.getItem('postedJobs') || '[]');
+            jobs.push(jobData);
+            localStorage.setItem('postedJobs', JSON.stringify(jobs));
+            
+            // Add to posted jobs list
+            addJobToList(jobData);
+            
+            // Clear form
+            event.target.reset();
+            
+            showNotification(`Job "${jobData.title}" posted successfully!`);
+            updateStats();
+            alert(`Job "${jobData.title}" posted successfully!`);
+        }
+
+        function addJobToList(job) {
+            const postedJobsList = document.getElementById('postedJobsList');
+            const emptyState = postedJobsList.querySelector('.empty-state');
+            if (emptyState) emptyState.remove();
+            
+            const jobCard = document.createElement('div');
+            jobCard.className = 'job-card';
+            jobCard.innerHTML = `
+                <div class="job-info">
+                    <h3>${job.title} | ${job.company}</h3>
+                    <p>Location: ${job.location} | Salary: ${job.salary}</p>
+                    <p>Posted: ${job.postedDate}</p>
+                </div>
+                <div>
+                    <button onclick="deleteJob(${job.id})" style="background: #f43f5e; color: white; padding: 12px 18px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 0.3s ease;">Delete</button>
+                </div>
+            `;
+            postedJobsList.appendChild(jobCard);
+        }
+
+        function deleteJob(jobId) {
+            if (confirm('Are you sure you want to delete this job?')) {
+                let jobs = JSON.parse(localStorage.getItem('postedJobs') || '[]');
+                jobs = jobs.filter(job => job.id !== jobId);
+                localStorage.setItem('postedJobs', JSON.stringify(jobs));
+                
+                loadPostedJobs();
+                showNotification('Job deleted successfully!');
+                updateStats();
+            }
+        }
+
+        function loadPostedJobs() {
+            const jobs = JSON.parse(localStorage.getItem('postedJobs') || '[]');
+            const postedJobsList = document.getElementById('postedJobsList');
+            postedJobsList.innerHTML = '';
+            
+            if (jobs.length === 0) {
+                postedJobsList.innerHTML = '<p class="empty-state">No jobs posted yet. Post your first job above!</p>';
+            } else {
+                jobs.forEach(job => addJobToList(job));
+            }
+        }
+
+        function loadApplicants() {
+            const applicants = JSON.parse(localStorage.getItem('applicants') || '[]');
+            const applicantsList = document.getElementById('applicantsList');
+            applicantsList.innerHTML = '';
+            
+            if (applicants.length === 0) {
+                applicantsList.innerHTML = '<p class="empty-state">No applicants yet. Wait for students to apply to your jobs!</p>';
+            } else {
+                applicants.forEach((applicant, index) => {
+                    const applicantCard = document.createElement('div');
+                    applicantCard.className = 'applicant-card';
+                    applicantCard.innerHTML = `
+                        <div class="applicant-info">
+                            <h4>${applicant.studentName}</h4>
+                            <p><strong>Applied for:</strong> ${applicant.jobName}</p>
+                            <p><strong>Applied on:</strong> ${applicant.appliedDate}</p>
+                            <p><strong>Status:</strong> <span style="color: ${getStatusColor(applicant.status)}; font-weight: 600;">${applicant.status}</span></p>
+                        </div>
+                        <div class="status-buttons">
+                            <button class="shortlist" onclick="updateStatus(${index}, 'Shortlisted')">Shortlist</button>
+                            <button class="interview" onclick="updateStatus(${index}, 'Interview Scheduled')">Interview</button>
+                            <button class="reject" onclick="updateStatus(${index}, 'Rejected')">Reject</button>
+                        </div>
+                    `;
+                    applicantsList.appendChild(applicantCard);
+                });
+            }
+        }
+
+        function updateStatus(applicantIndex, newStatus) {
+            const applicants = JSON.parse(localStorage.getItem('applicants') || '[]');
+            applicants[applicantIndex].status = newStatus;
+            localStorage.setItem('applicants', JSON.stringify(applicants));
+            
+            loadApplicants();
+            showNotification(`Application status updated to: ${newStatus}`);
+            updateStats();
+        }
+
+        function getStatusColor(status) {
+            const colors = {
+                'Pending': '#f39c12',
+                'Shortlisted': '#27ae60',
+                'Rejected': '#e74c3c',
+                'Interview Scheduled': '#3498db'
+            };
+            return colors[status] || '#666';
+        }
+
+        function showNotification(message) {
+            const notificationsList = document.getElementById("notificationsList");
+            const div = document.createElement("div");
+            div.className = "notification";
+            div.innerHTML = `<p>${message}</p>`;
+            notificationsList.insertBefore(div, notificationsList.firstChild);
+            
+            setTimeout(() => {
+                div.style.transition = "opacity 0.5s ease";
+                div.style.opacity = "0";
+                setTimeout(() => div.remove(), 500);
+            }, 5000);
+        }
+
+        function updateStats() {
+            const jobs = JSON.parse(localStorage.getItem('postedJobs') || '[]');
+            const applicants = JSON.parse(localStorage.getItem('applicants') || '[]');
+            const shortlisted = applicants.filter(app => app.status === 'Shortlisted').length;
+            
+            document.getElementById('jobsPosted').textContent = jobs.length;
+            document.getElementById('totalApplicants').textContent = applicants.length;
+            document.getElementById('shortlistedCount').textContent = shortlisted;
+        }
+
+        function logout() {
+            if (confirm("Are you sure you want to logout?")) {
+                localStorage.removeItem('userType');
+                window.location.href = 'login.html';
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            if (localStorage.getItem('userType') !== 'recruiter') {
+                window.location.href = 'login.html';
+            }
+            loadPostedJobs();
+            loadApplicants();
+            updateStats();
+            
+            // Auto-refresh applicants every 10 seconds
+            setInterval(() => {
+                loadApplicants();
+                updateStats();
+            }, 10000);
+        });
+    </script>
+</body>
+</html>

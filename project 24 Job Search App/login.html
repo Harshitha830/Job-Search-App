@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Portal - Login</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .login-container {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+        h1 { color: #0e7490; margin-bottom: 30px; }
+        .user-type {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+        .user-type button {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .user-type button.active {
+            background: #06b6d4;
+            color: white;
+            border-color: #06b6d4;
+        }
+        input {
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        .login-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        .login-btn:hover { transform: translateY(-2px); }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <h1>Job Portal Login</h1>
+        
+        <div class="user-type">
+            <button id="studentBtn" class="active" onclick="selectUserType('student')">Student/Fresher</button>
+            <button id="recruiterBtn" onclick="selectUserType('recruiter')">Recruiter</button>
+        </div>
+        
+        <form onsubmit="login(event)">
+            <input type="email" placeholder="Email" required>
+            <input type="password" placeholder="Password" required>
+            <button type="submit" class="login-btn">Login</button>
+        </form>
+        
+        <p style="margin-top: 20px; color: #666;">
+            Demo: Use any email/password to login
+        </p>
+    </div>
+
+    <script>
+        let userType = 'student';
+        
+        function selectUserType(type) {
+            userType = type;
+            document.getElementById('studentBtn').classList.toggle('active', type === 'student');
+            document.getElementById('recruiterBtn').classList.toggle('active', type === 'recruiter');
+        }
+        
+        function login(event) {
+            event.preventDefault();
+            localStorage.setItem('userType', userType);
+            
+            if (userType === 'student') {
+                window.location.href = 'student-dashboard.html';
+            } else {
+                window.location.href = 'recruiter-dashboard.html';
+            }
+        }
+    </script>
+</body>
+</html>

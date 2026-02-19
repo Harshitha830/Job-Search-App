@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Search Portal</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <ul>
+                <li><a href="#dashboard">Home</a></li>
+                <li><a href="#search">Search Jobs</a></li>
+                <li><a href="#profile">Profile</a></li>
+                <li><a href="#applications">Applications</a></li>
+                <li><a href="#saved">Saved Jobs</a></li>
+                <li><a href="#notifications">Notifications</a></li>
+                <li><a href="#logout" onclick="logout()">Logout</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main id="dashboard">
+        <h1>Recommended Jobs</h1>
+        <div class="job-card">
+            <div class="job-info">
+                <h3>Frontend Developer | Google</h3>
+                <p>Location: Remote | Salary: 8-12 LPA</p>
+            </div>
+            <div>
+                <button onclick="applyJob('Frontend Developer at Google')">Apply</button>
+                <button onclick="saveJob('Frontend Developer at Google')">Save</button>
+            </div>
+        </div>
+        <div class="job-card">
+            <div class="job-info">
+                <h3>Backend Developer | Amazon</h3>
+                <p>Location: Bengaluru | Salary: 10-15 LPA</p>
+            </div>
+            <div>
+                <button onclick="applyJob('Backend Developer at Amazon')">Apply</button>
+                <button onclick="saveJob('Backend Developer at Amazon')">Save</button>
+            </div>
+        </div>
+        <div class="job-card">
+            <div class="job-info">
+                <h3>Full Stack Developer | Microsoft</h3>
+                <p>Location: Hyderabad | Salary: 12-18 LPA</p>
+            </div>
+            <div>
+                <button onclick="applyJob('Full Stack Developer at Microsoft')">Apply</button>
+                <button onclick="saveJob('Full Stack Developer at Microsoft')">Save</button>
+            </div>
+        </div>
+    </main>
+
+    <section id="search">
+        <h2>Search Jobs</h2>
+        <div class="search-container">
+            <input type="text" id="searchInput" placeholder="Search by job title, company, or location...">
+            <button onclick="searchJobs()">Search</button>
+        </div>
+        <div class="filters">
+            <select id="jobType">
+                <option value="">Job Type</option>
+                <option value="fulltime">Full-time</option>
+                <option value="parttime">Part-time</option>
+                <option value="remote">Remote</option>
+            </select>
+            <select id="location">
+                <option value="">Location</option>
+                <option value="bengaluru">Bengaluru</option>
+                <option value="hyderabad">Hyderabad</option>
+                <option value="remote">Remote</option>
+            </select>
+            <input type="number" id="minSalary" placeholder="Min Salary (LPA)">
+            <input type="number" id="maxSalary" placeholder="Max Salary (LPA)">
+        </div>
+    </section>
+
+    <section id="profile">
+        <h2>Your Profile</h2>
+        <form id="profileForm" onsubmit="saveProfile(event)">
+            <label>Name:</label>
+            <input type="text" placeholder="Enter your name" required>
+            
+            <label>Email:</label>
+            <input type="email" placeholder="your.email@example.com" required>
+            
+            <label>Phone:</label>
+            <input type="text" placeholder="+91 1234567890" required>
+            
+            <label>Skills:</label>
+            <input type="text" placeholder="Java, React, Python, SQL" required>
+            
+            <label>Education:</label>
+            <input type="text" placeholder="B.Tech in Computer Science" required>
+            
+            <label>Resume:</label>
+            <input type="file" accept=".pdf,.doc,.docx" required>
+            
+            <button type="submit">Save Profile</button>
+        </form>
+    </section>
+
+    <section id="applications">
+        <h2>Your Applications</h2>
+        <ul id="applicationsList">
+            <li class="empty-state">No applications yet. Start applying to jobs!</li>
+        </ul>
+    </section>
+
+    <section id="saved">
+        <h2>Saved Jobs</h2>
+        <ul id="savedList">
+            <li class="empty-state">No saved jobs yet. Save jobs to apply later!</li>
+        </ul>
+    </section>
+
+    <section id="notifications">
+        <h2>Notifications</h2>
+        <div id="notificationsList">
+            <div class="notification">
+                <p>Welcome to Job Search Portal! Start exploring opportunities.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2024 Job Search Portal. All rights reserved.</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
